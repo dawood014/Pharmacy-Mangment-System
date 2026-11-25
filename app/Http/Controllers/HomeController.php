@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Pharmacy\DashboardMetrics;
+
 use Illuminate\Http\Request;
 use App\Models\Sale;
 use App\Models\Returns;
@@ -282,7 +284,9 @@ class HomeController extends Controller
             $versionUpgradeData = [];
         }
 
-        return view('backend.index', compact('revenue','purchase_due','total_sale','invoice_due', 'purchase', 'expense', 'return', 'purchase_return', 'profit', 'payment_recieved', 'payment_sent', 'month', 'yearly_sale_amount', 'yearly_purchase_amount', 'versionUpgradeData'));
+        $pharmacyMetrics = app(DashboardMetrics::class)->snapshot();
+
+        return view('backend.index', compact('revenue','purchase_due','total_sale','invoice_due', 'purchase', 'expense', 'return', 'purchase_return', 'profit', 'payment_recieved', 'payment_sent', 'month', 'yearly_sale_amount', 'yearly_purchase_amount', 'versionUpgradeData', 'pharmacyMetrics'));
     }
 
     public function newVersionReleasePage()

@@ -131,6 +131,7 @@
     <section class="dashboard-counts pt-0">
         <div class="container-fluid">
             <div class="row">
+                @include('backend.pharmacy.partials.dashboard_cards')
                 @if ($revenue_profit_summary)
                     <div class="col-md-12 form-group">
                         <div class="row">

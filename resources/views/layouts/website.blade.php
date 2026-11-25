@@ -18,7 +18,7 @@
 <body class="@yield('body_class')">
     <!-- LOADER -->
     <div id="ldr">
-        <div class="lb">AY <span>Electronics</span>
+        <div class="lb">{{ config('app.name') }}
             <div class="lbar"></div>
         </div>
     </div>

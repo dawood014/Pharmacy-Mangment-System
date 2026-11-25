@@ -1,4 +1,4 @@
-@extends('layouts.website')
+@extends('layouts.auth')
 
 @section('title', __('db.LogIn') . ' | ' . ($general_setting->site_title ?? config('app.name')))
 @section('meta_description', 'Staff sign-in for the admin panel.')
@@ -130,7 +130,7 @@
             <div class="wc" style="text-align:center">
                 <div class="wico" style="margin:0 auto 16px"><i class="fas fa-user-shield"></i></div>
                 <h2 class="ttl" style="font-size:1.35rem;margin-bottom:8px">{{ __('db.LogIn') }}</h2>
-                <p style="margin:0 0 24px;color:var(--muted)">Staff portal — same look as our public website.</p>
+                <p style="margin:0 0 24px;color:var(--muted)">Staff portal — {{ config('app.name') }} inventory &amp; POS.</p>
 
                 <div style="margin-bottom:20px">
                     @if(!empty($general_setting->site_logo))
@@ -195,10 +195,6 @@
                         <span>{{ $general_setting->developed_by }}</span>
                     </div>
                 @endif
-            </div>
-            <div style="text-align:center;margin-top:20px;font-size:.9rem">
-                <a href="{{ route('website.home') }}" class="bo btn" style="text-decoration:none"><i class="fas fa-arrow-left"></i>
-                    Back to website</a>
             </div>
         </div>
     </section>

@@ -70,6 +70,16 @@ use App\Http\Controllers\InvoiceSettingController;
 use App\Http\Controllers\ReturnPurchaseController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\InstallmentPlanController;
+use App\Http\Controllers\Pharmacy\DoctorController as PharmacyDoctorController;
+use App\Http\Controllers\Pharmacy\ExpiryManagementController;
+use App\Http\Controllers\Pharmacy\LegacyStockController;
+use App\Http\Controllers\Pharmacy\MedicineBatchController;
+use App\Http\Controllers\Pharmacy\MedicineGenericController;
+use App\Http\Controllers\Pharmacy\PatientController as PharmacyPatientController;
+use App\Http\Controllers\Pharmacy\PharmaceuticalManufacturerController;
+use App\Http\Controllers\Pharmacy\PharmacyPosController;
+use App\Http\Controllers\Pharmacy\PharmacySettingController;
+use App\Http\Controllers\Pharmacy\PrescriptionController;
 
 Route::get('update-coupon', [CouponController::class, 'updateCoupon']);
 
@@ -149,6 +159,26 @@ Route::group(['middleware' => ['auth', 'common', 'active']], function() {
         Route::get('product-price/{id}', 'getProductPrice');
      });
 
+    Route::prefix('pharmacy')->group(function () {
+        Route::get('pos/fefo-batch', [PharmacyPosController::class, 'fefoBatch'])->name('pharmacy.pos.fefo');
+        Route::get('settings', [PharmacySettingController::class, 'edit'])->name('pharmacy.settings.edit');
+        Route::post('settings', [PharmacySettingController::class, 'update'])->name('pharmacy.settings.update');
+        Route::get('expiry', [ExpiryManagementController::class, 'index'])->name('pharmacy.expiry.index');
+        Route::get('batches', [MedicineBatchController::class, 'index'])->name('pharmacy.batches.index');
+        Route::post('batches/{batch}/quarantine', [MedicineBatchController::class, 'quarantine'])->name('pharmacy.batches.quarantine');
+        Route::post('batches/{batch}/recall', [MedicineBatchController::class, 'recall'])->name('pharmacy.batches.recall');
+        Route::post('batches/{batch}/release', [MedicineBatchController::class, 'release'])->name('pharmacy.batches.release');
+        Route::get('legacy-stock', [LegacyStockController::class, 'index'])->name('pharmacy.legacy.index');
+        Route::post('legacy-stock', [LegacyStockController::class, 'assign'])->name('pharmacy.legacy.assign');
+    });
+
+    Route::resource('medicine-generics', MedicineGenericController::class)->except(['show']);
+    Route::resource('pharma-manufacturers', PharmaceuticalManufacturerController::class)->except(['show']);
+    Route::resource('patients', PharmacyPatientController::class)->except(['show']);
+    Route::resource('doctors', PharmacyDoctorController::class)->except(['show']);
+    Route::resource('prescriptions', PrescriptionController::class)->only(['index', 'create', 'store', 'show']);
+    Route::post('prescriptions/{prescription}/verify', [PrescriptionController::class, 'verify'])->name('prescriptions.verify');
+    Route::post('prescriptions/{prescription}/reject', [PrescriptionController::class, 'reject'])->name('prescriptions.reject');
 
     Route::get('language_switch/{id}', [LanguageController::class, 'switchLanguage']);
 

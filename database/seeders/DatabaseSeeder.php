@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(Database\Seeders\Tenant\TenantDatabaseSeeder::class);
         $this->call(Database\Seeders\SanitryDemoSeeder::class);
+        $this->call(Database\Seeders\PharmacyPermissionsSeeder::class);
 
         if (Schema::hasTable('general_settings')) {
             $general_setting = DB::table('general_settings')->select('modules')->first();

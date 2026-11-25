@@ -1,7 +1,7 @@
 {
     "name": "laravel/laravel",
     "type": "project",
-    "description": "Sanitry — hygiene supplies POS, inventory, and sales backend.",
+    "description": "Pharmacy Management System — ERP, batch/expiry, prescriptions, and POS.",
     "keywords": [
         "laravel",
         "pos",

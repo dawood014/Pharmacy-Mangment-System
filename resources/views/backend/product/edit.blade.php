@@ -518,6 +518,7 @@
                                         </table>
                                     </div>
                                 </div>
+                                @include('backend.pharmacy.partials.pharmacy_product_fields')
                                 <div class="col-md-12 mt-3" id="batch-option">
                                     @if($lims_product_data->is_batch)
                                     <h5><input name="is_batch" type="checkbox" id="is-batch" value="1" checked>&nbsp; {{__('db.This product has batch and expired date')}}</h5>

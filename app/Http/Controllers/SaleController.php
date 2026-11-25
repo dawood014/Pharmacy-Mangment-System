@@ -37,6 +37,8 @@ use App\Models\ProductReturn;
 use App\Models\Expense;
 use App\Models\ProductPurchase;
 use App\Models\ProductBatch;
+use App\Services\Pharmacy\BatchGuard;
+use App\Services\Pharmacy\FefoBatchSelector;
 use App\Models\Purchase;
 use App\Models\ReturnPurchase;
 use App\Models\RewardPointSetting;
@@ -975,6 +977,7 @@ class SaleController extends Controller
                                 ['warehouse_id', $data['warehouse_id'] ]
                             ])->first();
                             $lims_product_batch_data = ProductBatch::find($product_batch_id[$i]);
+                            app(BatchGuard::class)->assertSellable($lims_product_batch_data);
                             //deduct product batch quantity
                             $lims_product_batch_data->qty -= $quantity;
                             $lims_product_batch_data->save();
@@ -1701,27 +1704,43 @@ class SaleController extends Controller
             $imei_number[] = null;
 
         }
-        //product with batches
+        //product with batches (FEFO default batch per product)
+        $fefoSelector = app(FefoBatchSelector::class);
+        $fefoProductIds = [];
         foreach ($lims_product_with_batch_warehouse_data as $product_warehouse)
         {
             if (!isset($product_warehouse->is_imei)) {
                 if (isset($product_warehouse->imei_number)) continue;
             }
 
+            if (in_array($product_warehouse->product_id, $fefoProductIds, true)) {
+                continue;
+            }
+
+            $fefoDefault = $fefoSelector->defaultWarehouseRow($product_warehouse->product_id, $id);
+            if ($fefoDefault) {
+                $product_warehouse = $fefoDefault['product_warehouse'];
+                $product_batch_data = $fefoDefault['batch'];
+            } else {
+                $product_batch_data = ProductBatch::select('id', 'batch_no', 'expired_date')->find($product_warehouse->product_batch_id);
+            }
+
+            $fefoProductIds[] = $product_warehouse->product_id;
+            $lims_product_row = Product::select('name', 'code', 'type', 'product_list', 'qty_list', 'is_embeded')->find($product_warehouse->product_id);
+
             $product_qty[] = $product_warehouse->qty;
             $product_price[] = $product_warehouse->price;
-            $product_code[] =  $product_warehouse->code;
-            $product_name[] = htmlspecialchars($product_warehouse->name);
-            $product_type[] = $product_warehouse->type;
+            $product_code[] = $lims_product_row->code;
+            $product_name[] = htmlspecialchars($lims_product_row->name);
+            $product_type[] = $lims_product_row->type;
             $product_id[] = $product_warehouse->product_id;
-            $product_list[] = $product_warehouse->product_list;
-            $qty_list[] = $product_warehouse->qty_list;
-            $product_batch_data = ProductBatch::select('id', 'batch_no', 'expired_date')->find($product_warehouse->product_batch_id);
+            $product_list[] = $lims_product_row->product_list;
+            $qty_list[] = $lims_product_row->qty_list;
             $batch_no[] = $product_batch_data->batch_no;
             $product_batch_id[] = $product_batch_data->id;
             $expired_date[] = date(config('date_format'), strtotime($product_batch_data->expired_date));
-            if($product_warehouse->is_embeded)
-                $is_embeded[] = $product_warehouse->is_embeded;
+            if($lims_product_row->is_embeded)
+                $is_embeded[] = $lims_product_row->is_embeded;
             else
                 $is_embeded[] = 0;
 

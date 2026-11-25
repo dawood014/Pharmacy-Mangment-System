@@ -2,20 +2,68 @@
             <li><a href="{{url('/dashboard')}}"> <i class="dripicons-meter"></i><span>{{__('db.dashboard')}}</span></a></li>
 
             <?php
-
                  $index_permission_active = $role_has_permissions_list->where('name', 'products-index')->first();
                 $category_permission_active = $role_has_permissions_list->where('name', 'category')->first();
-
                 $print_barcode_active = $role_has_permissions_list->where('name', 'print_barcode')->first();
-
                 $stock_count_active = $role_has_permissions_list->where('name', 'stock_count')->first();
-
                 $adjustment_active = $role_has_permissions_list->where('name', 'adjustment')->first();
-
                 $brand_permission_active = $role_has_permissions_list->where('name', 'brand')->first();
-
                 $unit_permission_active = $role_has_permissions_list->where('name', 'unit')->first();
+                $sale_add_permission_active = $role_has_permissions_list->where('name', 'sales-add')->first();
             ?>
+
+            @php
+                $pharmacy_expiry = $role_has_permissions_list->where('name', 'expiry-management-index')->first();
+                $pharmacy_batches = $role_has_permissions_list->where('name', 'medicine-batches-index')->first();
+                $pharmacy_rx = $role_has_permissions_list->where('name', 'prescriptions-index')->first();
+                $pharmacy_patients = $role_has_permissions_list->where('name', 'patients-index')->first();
+                $pharmacy_generics = $role_has_permissions_list->where('name', 'medicine-generics-index')->first();
+            @endphp
+            @if($pharmacy_expiry || $pharmacy_batches || $pharmacy_rx || $pharmacy_generics || $index_permission_active)
+            <li><a href="#pharmacy-menu" aria-expanded="false" data-toggle="collapse"> <i class="dripicons-heart"></i><span>Pharmacy</span></a>
+            <ul id="pharmacy-menu" class="collapse list-unstyled ">
+                @if($index_permission_active)
+                <li><a href="{{route('products.index')}}">Medicines (Products)</a></li>
+                <li><a href="{{route('products.create')}}">Add Medicine</a></li>
+                @endif
+                @if($pharmacy_generics)
+                <li><a href="{{route('medicine-generics.index')}}">Generic Names</a></li>
+                @endif
+                @php $pharma_mfg = $role_has_permissions_list->where('name', 'pharma-manufacturers-index')->first(); @endphp
+                @if($pharma_mfg)
+                <li><a href="{{route('pharma-manufacturers.index')}}">Manufacturers</a></li>
+                @endif
+                @if($pharmacy_batches)
+                <li><a href="{{route('pharmacy.batches.index')}}">Medicine Batches</a></li>
+                @endif
+                @if($pharmacy_expiry)
+                <li><a href="{{route('pharmacy.expiry.index')}}">Expiry Management</a></li>
+                @endif
+                @if($sale_add_permission_active)
+                <li><a href="{{route('sale.pos')}}">Pharmacy POS</a></li>
+                @endif
+                @if($pharmacy_rx)
+                <li><a href="{{route('prescriptions.index')}}">Prescriptions</a></li>
+                @endif
+                @if($pharmacy_patients)
+                <li><a href="{{route('patients.index')}}">Patients</a></li>
+                @php $pharmacy_docs = $role_has_permissions_list->where('name', 'doctors-index')->first(); @endphp
+                @if($pharmacy_docs)
+                <li><a href="{{route('doctors.index')}}">Doctors</a></li>
+                @endif
+                @endif
+                @php $legacy = $role_has_permissions_list->where('name', 'legacy-stock-reconcile')->first(); @endphp
+                @if($legacy)
+                <li><a href="{{route('pharmacy.legacy.index')}}">Legacy Stock Reconcile</a></li>
+                @endif
+                @php $ph_settings = $role_has_permissions_list->where('name', 'pharmacy-settings')->first(); @endphp
+                @if($ph_settings)
+                <li><a href="{{route('pharmacy.settings.edit')}}">Pharmacy Settings</a></li>
+                @endif
+            </ul>
+            </li>
+            @endif
+
             @if($category_permission_active || $index_permission_active || $print_barcode_active || $stock_count_active || $adjustment_active)
             <li><a href="#product" aria-expanded="false" data-toggle="collapse"> <i class="dripicons-list"></i><span>{{__('db.product')}}</span><span></a>
 

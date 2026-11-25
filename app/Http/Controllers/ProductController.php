@@ -25,6 +25,9 @@ use App\Models\GeneralSetting;
 use App\Traits\CacheForget;
 use Illuminate\Support\Str;
 use App\Models\ProductBatch;
+use App\Models\MedicineGeneric;
+use App\Models\PharmaceuticalManufacturer;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Http\Request;
 use App\Models\ProductVariant;
 use App\Models\ProductPurchase;
@@ -419,6 +422,18 @@ class ProductController extends Controller
         ]);
     }
 
+    private function pharmacyLookupLists(): array
+    {
+        if (!Schema::hasTable('medicine_generics')) {
+            return ['lims_generic_list' => collect(), 'lims_manufacturer_list' => collect()];
+        }
+
+        return [
+            'lims_generic_list' => MedicineGeneric::where('is_active', true)->orderBy('name')->get(),
+            'lims_manufacturer_list' => PharmaceuticalManufacturer::where('is_active', true)->orderBy('name')->get(),
+        ];
+    }
+
     public function create()
     {
         $role = Role::firstOrCreate(['id' => Auth::user()->role_id]);
@@ -432,16 +447,17 @@ class ProductController extends Controller
             $lims_warehouse_list = Warehouse::where('is_active', true)->get();
             $numberOfProduct = Product::where('is_active', true)->count();
             $custom_fields = CustomField::where('belongs_to', 'product')->get();
+            $pharmacyLookups = $this->pharmacyLookupLists();
 
             $general_setting = DB::table('general_settings')->select('modules')->first();
             if(in_array('restaurant',explode(',',$general_setting->modules))){
                 $kitchen_list = DB::table('kitchens')->where('is_active',1)->get();
                 $menu_type_list = DB::table('menu_type')->where('is_active',1)->get();
 
-                return view('backend.product.create',compact('kitchen_list','menu_type_list','lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_warehouse_list', 'numberOfProduct', 'custom_fields'));
+                return view('backend.product.create',array_merge(compact('kitchen_list','menu_type_list','lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_warehouse_list', 'numberOfProduct', 'custom_fields'), $pharmacyLookups));
             }
 
-            return view('backend.product.create',compact('lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_warehouse_list', 'numberOfProduct', 'custom_fields'));
+            return view('backend.product.create',array_merge(compact('lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_warehouse_list', 'numberOfProduct', 'custom_fields'), $pharmacyLookups));
         }
         else
             return redirect()->back()->with('not_permitted', __('db.Sorry! You are not allowed to access this module'));
@@ -499,6 +515,10 @@ class ProductController extends Controller
             unset($data['guarantee']);
             unset($data['guarantee_type']);
         }
+
+        $data['is_medicine'] = isset($data['is_medicine']) ? 1 : 0;
+        $data['prescription_required'] = isset($data['prescription_required']) ? 1 : 0;
+        $data['controlled_medicine'] = isset($data['controlled_medicine']) ? 1 : 0;
 
         if(isset($data['is_variant'])) {
             $data['variant_option'] = json_encode(array_unique($data['variant_option']));
@@ -1215,12 +1235,13 @@ class ProductController extends Controller
             $lims_warehouse_list = Warehouse::where('is_active', true)->get();
             $noOfVariantValue = 0;
             $custom_fields = CustomField::where('belongs_to', 'product')->get();
+            $pharmacyLookups = $this->pharmacyLookupLists();
 
             $general_setting = DB::table('general_settings')->select('modules')->first();
             if(in_array('ecommerce', explode(',',$general_setting->modules))) {
                 $product_arr = explode(',',$lims_product_data->related_products);
                 $related_products = DB::table('products')->whereIn('id',$product_arr)->get();
-                return view('backend.product.edit',compact('related_products','lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_product_data', 'lims_product_variant_data', 'lims_warehouse_list', 'noOfVariantValue', 'custom_fields'));
+                return view('backend.product.edit',array_merge(compact('related_products','lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_product_data', 'lims_product_variant_data', 'lims_warehouse_list', 'noOfVariantValue', 'custom_fields'), $pharmacyLookups));
             }
 
             $general_setting = DB::table('general_settings')->select('modules')->first();
@@ -1234,9 +1255,9 @@ class ProductController extends Controller
                 $extra_arr = explode(',',$lims_product_data->extras);
                 $extras = DB::table('products')->whereIn('id',$extra_arr)->get();
 
-                return view('backend.product.edit',compact('kitchen_list','menu_type_list','related_products','extras','lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_product_data', 'lims_product_variant_data', 'lims_warehouse_list', 'noOfVariantValue', 'custom_fields'));
+                return view('backend.product.edit',array_merge(compact('kitchen_list','menu_type_list','related_products','extras','lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_product_data', 'lims_product_variant_data', 'lims_warehouse_list', 'noOfVariantValue', 'custom_fields'), $pharmacyLookups));
             }
-            return view('backend.product.edit',compact('lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_product_data', 'lims_product_variant_data', 'lims_warehouse_list', 'noOfVariantValue', 'custom_fields'));
+            return view('backend.product.edit',array_merge(compact('lims_product_list_without_variant', 'lims_product_list_with_variant', 'lims_brand_list', 'lims_category_list', 'lims_unit_list', 'lims_tax_list', 'lims_product_data', 'lims_product_variant_data', 'lims_warehouse_list', 'noOfVariantValue', 'custom_fields'), $pharmacyLookups));
         }
         else
             return redirect()->back()->with('not_permitted', __('db.Sorry! You are not allowed to access this module'));
@@ -1331,6 +1352,10 @@ class ProductController extends Controller
 
             if(!isset($data['promotion']))
                 $data['promotion'] = null;
+
+            $data['is_medicine'] = isset($data['is_medicine']) ? 1 : 0;
+            $data['prescription_required'] = isset($data['prescription_required']) ? 1 : 0;
+            $data['controlled_medicine'] = isset($data['controlled_medicine']) ? 1 : 0;
 
             if(!isset($data['is_batch']))
                 $data['is_batch'] = null;
@@ -1810,6 +1835,12 @@ class ProductController extends Controller
             ['batch_no', $batch_no]
         ])->first();
         if($product_batch_data) {
+            $guard = app(\App\Services\Pharmacy\BatchGuard::class);
+            if (!$guard->isSellable($product_batch_data)) {
+                $data['qty'] = 0;
+                $data['message'] = 'This batch cannot be sold (expired or blocked).';
+                return $data;
+            }
             $product_warehouse_data = Product_Warehouse::select('qty')
             ->where([
                 ['product_batch_id', $product_batch_data->id],
