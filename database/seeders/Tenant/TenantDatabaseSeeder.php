@@ -1288,6 +1288,57 @@ class TenantDatabaseSeeder extends Seeder
         }
         ///role_has_permissions table data insert end///
 
+        $pharmacyPermissions = [
+    'medicine-generics-index',
+    'medicine-generics-add',
+    'medicine-generics-edit',
+    'medicine-generics-delete',
+    'pharma-manufacturers-index',
+    'pharma-manufacturers-add',
+    'pharma-manufacturers-edit',
+    'medicine-batches-index',
+    'medicine-batches-edit',
+    'expiry-management-index',
+    'patients-index',
+    'patients-add',
+    'patients-edit',
+    'doctors-index',
+    'doctors-add',
+    'doctors-edit',
+    'prescriptions-index',
+    'prescriptions-add',
+    'prescriptions-edit',
+    'prescriptions-verify',
+    'pharmacy-settings',
+    'legacy-stock-reconcile',
+];
+
+foreach ($pharmacyPermissions as $name) {
+    DB::table('permissions')->updateOrInsert(
+        [
+            'name' => $name,
+            'guard_name' => 'web',
+        ],
+        [
+            'updated_at' => now(),
+        ]
+    );
+
+    $permissionId = DB::table('permissions')
+        ->where('name', $name)
+        ->where('guard_name', 'web')
+        ->value('id');
+
+    foreach ([1, 2] as $roleId) {
+        if (DB::table('roles')->where('id', $roleId)->exists()) {
+            DB::table('role_has_permissions')->insertOrIgnore([
+                'permission_id' => $permissionId,
+                'role_id' => $roleId,
+            ]);
+        }
+    }
+} 
+
         if (!DB::table('accounts')->count()) {
             DB::table('accounts')->insert([
                 [

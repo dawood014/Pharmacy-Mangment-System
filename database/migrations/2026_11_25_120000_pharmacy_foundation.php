@@ -302,7 +302,7 @@ return new class extends Migration
             });
         }
 
-        $this->seedPharmacyPermissions();
+        // $this->seedPharmacyPermissions();
 
         if (Schema::hasTable('general_settings')) {
             DB::table('general_settings')->update([
